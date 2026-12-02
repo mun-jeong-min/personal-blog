@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>리뷰에서 같은 질문이 돌아올 때</title>
+    <meta name="description" content="OpenAI Codex 팀에서 일한 Kiriti의 인터뷰를 보며, 구현이 빨라진 뒤 엔지니어의 판단이 어디에서 드러나는지 생각했다. 자연어로 일정을 만드는 가상의 리뷰를 따라가며 반복되는 질문을 제품의 동작과 테스트로 남기는 과정을 풀었다.">
+    <meta name="date" content="2026-12-02">
+    <meta name="tags" content="AI 엔지니어링, Codex, 자연어 일정 생성, 제품 리뷰, 테스트, 의사결정">
+    <meta name="cover" content="">
+    <meta name="robots" content="index, follow">
+    <meta property="og:locale" content="ko_KR">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Panda Blog">
+    <meta property="og:title" content="리뷰에서 같은 질문이 돌아올 때">
+    <meta property="og:description" content="OpenAI Codex 팀에서 일한 Kiriti의 인터뷰를 보며, 구현이 빨라진 뒤 엔지니어의 판단이 어디에서 드러나는지 생각했다. 자연어로 일정을 만드는 가상의 리뷰를 따라가며 반복되는 질문을 제품의 동작과 테스트로 남기는 과정을 풀었다.">
+    <meta property="og:url" content="https://mun-jeong-min.github.io/personal-blog/posts/repeated-review-questions.html">
+    <meta property="article:published_time" content="2026-12-02">
+    <meta property="article:modified_time" content="2026-12-02">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="리뷰에서 같은 질문이 돌아올 때">
+    <meta name="twitter:description" content="OpenAI Codex 팀에서 일한 Kiriti의 인터뷰를 보며, 구현이 빨라진 뒤 엔지니어의 판단이 어디에서 드러나는지 생각했다. 자연어로 일정을 만드는 가상의 리뷰를 따라가며 반복되는 질문을 제품의 동작과 테스트로 남기는 과정을 풀었다.">
+    <link rel="canonical" href="https://mun-jeong-min.github.io/personal-blog/posts/repeated-review-questions.html">
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        "headline": "리뷰에서 같은 질문이 돌아올 때",
+        "description": "OpenAI Codex 팀에서 일한 Kiriti의 인터뷰를 보며, 구현이 빨라진 뒤 엔지니어의 판단이 어디에서 드러나는지 생각했다. 자연어로 일정을 만드는 가상의 리뷰를 따라가며 반복되는 질문을 제품의 동작과 테스트로 남기는 과정을 풀었다.",
+        "datePublished": "2026-12-02",
+        "dateModified": "2026-12-02",
+        "url": "https://mun-jeong-min.github.io/personal-blog/posts/repeated-review-questions.html",
+        "mainEntityOfPage": "https://mun-jeong-min.github.io/personal-blog/posts/repeated-review-questions.html",
+        "author": {
+          "@type": "Person",
+          "name": "Panda Blog"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "Panda Blog"
+        },
+        "inLanguage": "ko-KR"
+      }
+    </script>
+    <style>
+      .blog-post {
+        max-width: 700px;
+        margin: 0 auto;
+        color: #242424;
+        font-family: inherit;
+        font-size: 1rem;
+        line-height: 1.9;
+        letter-spacing: 0;
+        word-break: keep-all;
+        overflow-wrap: break-word;
+        text-rendering: optimizeLegibility;
+      }
+
+      .blog-post p {
+        margin: 0 0 1.28em;
+      }
+
+      .blog-post .post-header {
+        margin: 0 0 2.2em;
+        padding-bottom: 1.45em;
+        border-bottom: 1px solid #e7eaf0;
+      }
+
+      .blog-post .post-kicker {
+        margin: 0 0 0.7em;
+        color: #2f6fed;
+        font-size: 0.92em;
+        font-weight: 700;
+      }
+
+      .blog-post h1 {
+        margin: 0 0 0.58em;
+        color: #111;
+        font-size: 2em;
+        line-height: 1.34;
+        letter-spacing: 0;
+        word-break: keep-all;
+      }
+
+      .blog-post .post-subtitle {
+        margin: 0;
+        color: #4b5563;
+        font-size: 1.06em;
+        line-height: 1.75;
+      }
+
+      .blog-post .post-lead {
+        margin: 0 0 2.25em;
+        padding: 1.05em 1.2em;
+        border-left: 4px solid #2f6fed;
+        background: #f6f8fc;
+        color: #303846;
+        font-size: 1.03em;
+        line-height: 1.82;
+      }
+
+      .blog-post h2 {
+        margin: 2.55em 0 0.85em;
+        padding-bottom: 0.35em;
+        border-bottom: 1px solid #e7eaf0;
+        color: #171717;
+        font-size: 1.36em;
+        line-height: 1.48;
+        letter-spacing: 0;
+        word-break: keep-all;
+      }
+
+      .blog-post ul {
+        margin: 0.35em 0 1.55em;
+        padding-left: 1.35em;
+      }
+
+      .blog-post li {
+        margin: 0.38em 0;
+      }
+
+      .blog-post strong {
+        color: #171717;
+        font-weight: 700;
+      }
+
+      .blog-post figure {
+        margin: 2em 0;
+      }
+
+      .blog-post figure img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
+      .blog-post figcaption {
+        margin-top: 0.7em;
+        color: #667085;
+        font-size: 0.9em;
+        line-height: 1.65;
+      }
+
+      .blog-post blockquote {
+        margin: 1.65em 0 1.9em;
+        padding: 1.05em 1.2em;
+        border-left: 4px solid #8b97a8;
+        background: #fafafa;
+        color: #333;
+      }
+
+      .blog-post blockquote p {
+        margin: 0.42em 0;
+        line-height: 1.75;
+      }
+
+      .blog-post .post-closing {
+        margin-top: 2.1em;
+        padding-top: 1.25em;
+        border-top: 1px solid #e7eaf0;
+        color: #303846;
+        font-weight: 500;
+      }
+
+      @media (max-width: 640px) {
+        .blog-post h1 {
+          font-size: 1.72em;
+        }
+
+        .blog-post .post-lead,
+        .blog-post blockquote {
+          padding: 0.95em 1em;
+        }
+
+        .blog-post figure {
+          margin: 1.65em 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="post-home-link" href="../">Panda Blog 홈</a>
+    <main>
+    <article class="blog-post">
+      <header class="post-header">
+        <p class="post-kicker">AI 엔지니어링</p>
+        <h1>리뷰에서 같은 질문이 돌아올 때</h1>
+        <p class="post-subtitle">Codex 팀에서 일한 엔지니어의 인터뷰를 보고, 반복되는 리뷰 질문을 어떻게 팀의 결정으로 남길지 생각했다.</p>
+      </header>
+
+      <p class="post-lead">트레이스(Trace)는 일정과 할 일을 한곳에서 관리하는 AI 캘린더 앱입니다. 자연어 일정 생성 기능을 쓰면 “내일 오전 10시에 팀 회의 잡아줘”처럼 평소 쓰는 말로 캘린더에 일정을 추가할 수 있어요. <a href="https://apps.apple.com/kr/app/trace-%EA%B0%9C%EC%9D%B8-%EB%B9%84%EC%84%9C%EA%B0%80-%EC%83%9D%EA%B8%B0%EB%8A%94-ai-%EC%BA%98%EB%A6%B0%EB%8D%94/id6503812022">트레이스 앱 소개</a></p>
+
+      <p>저는 트레이스에 기여하고 있어요. Aish Reganti가 OpenAI Codex 팀에서 일한 Kiriti를 인터뷰한 영상에서, Kiriti는 좋은 엔지니어들이 팀이 반복해서 막히는 지점을 찾아 개선한다고 말합니다. 그 말을 트레이스에 비춰보니 짧은 리뷰 장면 하나가 떠올랐습니다. <a href="https://www.youtube.com/watch?v=QSWCHXccCC4">인터뷰 영상</a></p>
+
+      <p>자연어 일정 생성 기능을 리뷰한다고 상상해 보자.</p>
+
+      <p>트레이스에서 “다음 주 금요일 오후에 미팅 잡아줘”라고 입력합니다. 잠시 뒤 캘린더에 일정이 생겨요. 데모에서는 여기까지 금방 보여줄 수 있죠. 그런데 리뷰를 보던 사람이 묻습니다.</p>
+
+      <blockquote><p>그래서 ‘오후’는 몇 시로 저장돼요?</p></blockquote>
+
+      <p>캘린더를 열어 “이번에는 3시로 들어갔네요”라고 답할 수 있습니다. 다음 리뷰에서도 그 질문이 나온다면요? 그때는 방금 생긴 일정을 넘어, 같은 말을 다시 입력했을 때 화면에 무엇이 보이고 언제 일정이 확정되는지까지 궁금해질 겁니다.</p>
+
+      <p>영상 앞부분에서는 포트폴리오와 면접에서 어떤 결정을 내렸고 무엇으로 검증했는지를 본다고 했습니다. 저는 리뷰에서 같은 질문이 돌아오는 장면을 떠올리니, 후반부에서 말한 팀의 병목과 앞부분의 검증 이야기가 어떻게 이어지는지 조금 더 선명하게 보였어요.</p>
+
+      <h2>데모를 보고 나면 묻고 싶은 것</h2>
+
+      <p>Kiriti는 고객 지원 에이전트를 예로 듭니다. 코딩 에이전트에게 만들어 달라고 하면 짧은 시간 안에 동작하는 프로토타입을 띄우고 저장소에도 올릴 수 있다는 거예요. 비슷한 데모를 여러 개 만들 수 있는 상황에서, 그가 포트폴리오를 보고 궁금해하는 건 한 프로젝트를 얼마나 깊게 파고들었느냐입니다. <a href="https://www.youtube.com/watch?v=QSWCHXccCC4&amp;t=459s">프로젝트의 깊이를 보는 기준 · 7:39</a></p>
+
+      <p>여기서 깊이라는 말은 꽤 구체적이었어요. 어떤 데이터를 골랐는지, 무엇을 재서 개선됐다고 말하는지, 공개 벤치마크를 썼다면 어떻게 비교했는지를 얘기합니다. 같은 고객 지원 에이전트라도 자주 들어오는 질문을 잘 처리하는지 보는 평가와, 드물지만 잘못 답했을 때 곤란한 문의를 따로 모아 보는 평가는 서로 다른 결정을 뒷받침하겠죠.</p>
+
+      <p>저는 이 대목을 듣고 <strong>만드는 속도와 평가를 설계하는 일</strong>을 함께 생각하게 됐습니다. 일단 돌아가는 걸 빨리 보면 그다음 질문도 일찍 할 수 있어요. 어떤 상황을 더 봐야 이 방식을 계속 써도 된다고 판단할 수 있을까. 데모가 빨리 나올수록 그 질문에 쓸 수 있는 시간도 생깁니다.</p>
+
+      <h2>과제에서 본 것은 선택의 이유와 빗나간 사례였다</h2>
+
+      <p>중반에는 Kiriti가 자신이 겪은 OpenAI 면접을 이야기합니다. 코딩 라운드가 줄고, 경력 초반 지원자에게도 시스템 설계에 더 무게를 두었다고 해요. 그 자리에서는 시스템이 어디에서 막힐지, 더 많은 요청이 들어왔을 때 어떤 문제가 생길지 생각하는 방식을 볼 수 있다고 설명합니다. <a href="https://www.youtube.com/watch?v=QSWCHXccCC4&amp;t=1413s">시스템 설계에 무게를 둔 이유 · 23:33</a></p>
+
+      <p>이어 진행자는 자기 팀에서 내는 과제를 예로 들어요. 고객 지원 에이전트라는 같은 문제를 주더라도, 어떤 사람은 여러 에이전트에 문의를 나눠 보내고 다른 사람은 작은 구조로 풉니다. 진행자가 듣고 싶은 건 왜 그 구조를 택했는지, 어떤 평가를 돌렸는지, 빗나간 결과에서 무엇을 발견했는지였어요. 구현 과정을 훑어보는 데도 AI를 쓸 수 있으니, 지원자와는 <strong>선택의 이유와 그 결과</strong>를 두고 이야기할 수 있다는 설명이었습니다. <a href="https://www.youtube.com/watch?v=QSWCHXccCC4&amp;t=1514s">고객 지원 에이전트 과제 · 25:14</a></p>
+
+      <p>이 예시를 듣고 포트폴리오에서 말한 ‘검증’이 조금 더 잘 이해됐습니다. 가령 작은 구조를 골랐다면 어떤 문의까지는 그 구조로 충분했는지, 어디서 실패했을 때 설계를 다시 볼지 이야기할 수 있겠죠. 그때 실패한 예시 하나를 같이 보면, 설계의 장단점도 실제 입력에 기대어 이야기할 수 있고요.</p>
+
+      <figure>
+        <img src="demo-and-evidence.webp" alt="왼쪽에는 실행에 성공한 데모 한 장면이, 오른쪽에는 설계 선택과 평가 항목과 빗나간 사례를 살피는 세 가지 아이콘이 있다" width="1440" height="738" loading="lazy">
+        <figcaption>데모를 본 다음에는 어떤 선택을 했는지, 무엇을 평가했고 어디서 빗나갔는지 물어볼 수 있다.</figcaption>
+      </figure>
+
+      <h2>좋은 엔지니어는 팀이 다시 막히는 곳을 본다</h2>
+
+      <p>후반부에 Kiriti는 OpenAI에서 함께 일한 좋은 엔지니어들이 팀의 작업에서 마찰을 찾아 줄인다고 말합니다. 예로 든 일은 평가 방법을 개선하거나, 안전하게 시험할 격리 환경이나 배포 전 검증 환경을 다듬거나, 고객 피드백이 제품 팀에 닿는 과정을 자동화하는 것이었어요. 성과 지표에 바로 잡히기 어려워도 작업 과정 전반이 나아지는 일에 시간을 쓴다고 합니다. <a href="https://www.youtube.com/watch?v=QSWCHXccCC4&amp;t=2008s">좋은 엔지니어가 살피는 병목 · 33:28</a></p>
+
+      <p>그가 에이전트와 연결해 설명한 부분도 기억에 남았어요. 구현을 여러 번 빠르게 돌려도 결과를 검증하는 환경에서 매번 기다려야 하면, 그 기다림은 여러 작업에 걸쳐 반복됩니다. 검증 환경을 한 번 개선하면 그곳을 지나는 후속 작업들도 영향을 받겠죠. 인터뷰는 이런 작업 환경과 피드백 과정까지 엔지니어가 개선할 대상으로 본다는 이야기로 이어집니다. <a href="https://www.youtube.com/watch?v=QSWCHXccCC4&amp;t=2099s">에이전트가 일하는 과정과 피드백 · 34:59</a></p>
+
+      <p>저는 이 대목에서 앞의 면접 이야기가 팀의 일로 이어지는 것처럼 들렸습니다. 한 사람이 왜 그렇게 만들었고 무엇을 확인했는지 설명할 수 있다면, 팀은 거기서 한 걸음 더 갈 수 있어요. <strong>다음 사람이 같은 일을 할 때 그 답을 어디에서 다시 확인할 수 있는지</strong>까지 생각해보는 겁니다. 그래서 샌드박스나 배포 환경만큼이나, 리뷰에서 되풀이되는 질문 하나도 눈여겨볼 만하다고 느꼈어요.</p>
+
+      <h2>‘오후’를 입력했을 때 보여줄 것</h2>
+
+      <p>다시 가상의 리뷰로 돌아가 봅니다. “다음 주 금요일 오후”에는 요일과 대략적인 시간대가 담겨 있습니다. 캘린더에는 구체적인 시작 시각이 필요하죠. 그 빈칸을 채우는 방식은 사용자가 무엇을 보고, 언제 일정을 확정할 수 있는지를 바꿉니다.</p>
+
+      <p>가령 제품이 오후 3시를 <strong>수정할 수 있는 제안</strong>으로 보여줄 수 있어요. 대략적인 시간만 말하고 빠르게 일정을 잡으려던 사람은 곧장 확정할 수 있겠죠. 이미 오후 4시를 염두에 둔 사람에게는 제안된 시간이 눈에 띄어야 하고, 바꾸는 동작도 쉬워야 합니다.</p>
+
+      <p>“금요일 오후 몇 시로 잡을까요?”라고 먼저 묻는 방식도 있습니다. 사용자가 의도한 시간을 받아서 진행할 수 있는 만큼 대화가 한 번 길어져요. 시간을 정하는 일이 중요한 미팅이라면 그 한 번이 자연스러울 수 있고, 잠깐 잡아 두는 개인 일정이라면 번거롭게 느껴질 수도 있겠습니다.</p>
+
+      <figure>
+        <img src="schedule-decision-paths.webp" alt="금요일 오후라는 입력에서 두 갈래가 나뉜다. 왼쪽은 15시를 제안하고 수정할 수 있으며, 오른쪽은 시각을 질문해 16시라는 답을 받는다" width="1440" height="811" loading="lazy">
+        <figcaption>같은 문장에서도 시간을 제안받아 확정하는 흐름과, 시간을 묻고 답을 받은 뒤 진행하는 흐름이 나온다.</figcaption>
+      </figure>
+
+      <p>그래서 리뷰에서 “몇 시로 저장돼요?”가 되풀이된다면, 저는 그 질문을 “정확한 시간이 빠졌을 때 사용자는 무엇을 보게 돼요?”로 조금 넓혀 보고 싶습니다. 그러면 화면에서 시간을 정하는 문제인지, 이미 정한 동작을 팀이 확인하기 어려운 문제인지부터 살필 수 있을 것 같아요.</p>
+
+      <h2>결정한 동작을 어디까지 확인할까</h2>
+
+      <p>가령 이 가상 리뷰에서 팀이 3시를 먼저 제안하고, 사용자가 확인하는 순간에 저장하기로 정했다고 해볼게요. 테스트에서는 기준 날짜와 시간대를 고정하고, 같은 문장으로 <strong>제안 화면과 실제 캘린더</strong>를 각각 확인할 수 있습니다.</p>
+
+      <ul>
+        <li>문장을 입력하면 다음 주 금요일 오후 3시가 제안된다. 캘린더의 기존 일정 수는 그대로다.</li>
+        <li>제안된 시간을 그대로 확정하면 다음 주 금요일 오후 3시 일정이 한 건 생긴다.</li>
+        <li>오후 4시로 고쳐 확정하면 캘린더에 생긴 일정의 시작 시각은 오후 4시다.</li>
+      </ul>
+
+      <figure>
+        <img src="schedule-confirmation-test.webp" alt="제안 화면에 표시된 15시가 수정 단계에서 16시로 바뀌고, 확정 단계에서 16시 일정으로 캘린더에 저장된다" width="1440" height="615" loading="lazy">
+        <figcaption>수정 전 제안값과 수정 후 확정값을 따로 확인하면, 화면에 표시된 시간과 실제 저장된 시간을 비교할 수 있다.</figcaption>
+      </figure>
+
+      <p>이렇게 두면 3시를 보여주는 데모가 여전히 잘 돌아가도, 화면을 띄우는 순간 일정까지 만들어지는 오류나 시간을 수정해도 처음 제안한 3시가 저장되는 오류를 찾을 수 있죠. 질문이 다시 나왔을 때도 테스트가 무엇을 확인하는지 같이 보면서 이야기를 시작할 수 있고요.</p>
+
+      <p>한편 기본값을 보여주는 방식이 사용자에게 편한지는 별도로 확인해야 합니다. 짧은 사용성 테스트에서 사람들이 확정 전에 시간을 알아차리는지, 원할 때 자연스럽게 바꾸는지 살펴볼 수 있어요. 질문하는 방식과 비교한다면 대화 횟수와 저장한 뒤 다시 고친 사례도 볼 만하겠죠. 인터뷰에서 말한 <strong>무엇으로 검증했는가</strong>라는 질문은 여기서도 살아 있습니다. 알고 싶은 것이 제품 동작의 일관성인지, 그 동작을 사용자가 편하게 느끼는지에 따라 보는 증거가 달라지니까요.</p>
+
+      <h2>다음 리뷰에서 한 번 더 듣게 된다면</h2>
+
+      <p>제가 영상에서 가져가고 싶은 건 같은 질문이 돌아왔을 때 대답을 한 번 더 하는 데서 멈추지 않는 태도입니다. “이번에는 3시였어요”라고 알려준 뒤에도, 그걸 다음 리뷰에서 다시 물어야 하는 이유가 남아 있을 수 있으니까요.</p>
+
+      <p class="post-closing">다음에는 익숙한 질문을 다시 듣는 순간 그 자리에서 한 번 더 묻고 싶습니다. <strong>우리가 아직 정해야 할 동작은 무엇이고, 정한 뒤에는 어디에서 함께 확인할 수 있을까?</strong> AI 덕분에 일찍 본 데모가 그 질문을 꺼내기에 좋은 자리가 될 것 같아요.</p>
+    </article>
+    </main>
+  </body>
+</html>
